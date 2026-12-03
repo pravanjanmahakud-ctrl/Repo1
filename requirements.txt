@@ -1,0 +1,6 @@
+# Runtime
+PySide6>=6.6
+pyswisseph>=2.10.3
+astral>=3.2
+timezonefinder>=6.5
+tzdata>=2024.1        # IANA timezone database for zoneinfo (required on Windows)

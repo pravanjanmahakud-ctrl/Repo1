@@ -1,0 +1,322 @@
+{
+  "_comment": "Editable Hora guidance. A user copy is saved in your app-data folder (Settings > Open guidance JSON). Traditional astrology for educational use. It is not financial advice.",
+  "version": 1,
+  "planets": {
+    "Sun": {
+      "nature": "malefic",
+      "nature_note": "Mild malefic (krura graha); royal, authoritative",
+      "do": [
+        "Meet officials, bosses and government departments",
+        "Apply for licences, tenders and approvals",
+        "Start leadership or administrative work",
+        "Health check-ups and vitality routines",
+        "Review long-term, high-conviction positions"
+      ],
+      "dont": [
+        "Ego clashes or arguments with authority",
+        "Borrowing or lending money",
+        "Starting partnerships",
+        "Over-leveraged trades driven by pride"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः",
+        "transliteration": "Om Hraam Hreem Hraum Sah Suryaya Namah",
+        "gayatri_devanagari": "ॐ आदित्याय विद्महे मार्तण्डाय धीमहि तन्नः सूर्यः प्रचोदयात्",
+        "gayatri_transliteration": "Om Adityaya Vidmahe Martandaya Dhimahi Tannah Suryah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "PSU",
+        "Government",
+        "Power",
+        "Pharma",
+        "Gold"
+      ],
+      "market_tone": {
+        "entries": "supportive",
+        "bias": "trend continuation",
+        "note": "Traditionally steady and authoritative: leaders and PSU names tend to hold direction. Favours following the established trend rather than bottom-fishing."
+      }
+    },
+    "Moon": {
+      "nature": "benefic",
+      "nature_note": "Benefic when waxing; changeable, emotional",
+      "do": [
+        "Public dealing, sales and customer work",
+        "Travel, especially near water",
+        "Buying household items, dairy, silver",
+        "Creative, nurturing and social work",
+        "Short, nimble trades with tight plans"
+      ],
+      "dont": [
+        "Big irreversible decisions while emotions run high",
+        "Arguments with mother or women elders",
+        "Chasing gaps on sentiment alone"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ श्रां श्रीं श्रौं सः चन्द्राय नमः",
+        "transliteration": "Om Shraam Shreem Shraum Sah Chandraya Namah",
+        "gayatri_devanagari": "ॐ क्षीरपुत्राय विद्महे अमृततत्त्वाय धीमहि तन्नश्चन्द्रः प्रचोदयात्",
+        "gayatri_transliteration": "Om Kshiraputraya Vidmahe Amrita-tattvaya Dhimahi Tannash Chandrah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "FMCG",
+        "Dairy",
+        "Water",
+        "Shipping",
+        "Silver",
+        "Hospitality"
+      ],
+      "market_tone": {
+        "entries": "neutral",
+        "bias": "reversal / mean reversion",
+        "note": "Traditionally fluctuating, like the tides: intraday swings and sentiment shifts are common. Better for range trades than for chasing breakouts."
+      }
+    },
+    "Mars": {
+      "nature": "malefic",
+      "nature_note": "Malefic; energetic, aggressive, fast",
+      "do": [
+        "Physical work, sport and exercise",
+        "Property, land and construction matters",
+        "Technical, engineering and surgical work",
+        "Bold, decisive actions with defined stop-losses"
+      ],
+      "dont": [
+        "Quarrels, litigation and rash speech",
+        "Impulsive or revenge trades",
+        "Fresh large positions without a stop-loss",
+        "Lending money"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ क्रां क्रीं क्रौं सः भौमाय नमः",
+        "transliteration": "Om Kraam Kreem Kraum Sah Bhaumaya Namah",
+        "gayatri_devanagari": "ॐ अङ्गारकाय विद्महे शक्तिहस्ताय धीमहि तन्नो भौमः प्रचोदयात्",
+        "gayatri_transliteration": "Om Angarakaya Vidmahe Shakti-hastaya Dhimahi Tanno Bhaumah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "Metals",
+        "Steel",
+        "Defence",
+        "Real estate",
+        "Energy",
+        "Engineering"
+      ],
+      "market_tone": {
+        "entries": "cautious",
+        "bias": "sharp moves / reversal",
+        "note": "Traditionally volatile and fiery: sudden spikes, stop-hunts and sharp reversals. Keep size small and stops firm."
+      }
+    },
+    "Mercury": {
+      "nature": "benefic",
+      "nature_note": "Benefic (neutral, takes on the nature of its company); quick, commercial",
+      "do": [
+        "Trading, negotiations and contracts",
+        "Writing, analysis, research and accounts",
+        "Communication, media and IT work",
+        "Short-term, quick-turnaround trades"
+      ],
+      "dont": [
+        "Signing without reading the fine print",
+        "Over-trading on noise and tips",
+        "Gossip and careless messages"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः",
+        "transliteration": "Om Braam Breem Braum Sah Budhaya Namah",
+        "gayatri_devanagari": "ॐ गजध्वजाय विद्महे शुकहस्ताय धीमहि तन्नो बुधः प्रचोदयात्",
+        "gayatri_transliteration": "Om Gajadhvajaya Vidmahe Shuka-hastaya Dhimahi Tanno Budhah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "IT",
+        "Telecom",
+        "Media",
+        "Brokers",
+        "Trading and services"
+      ],
+      "market_tone": {
+        "entries": "supportive",
+        "bias": "quick moves, either direction",
+        "note": "Traditionally the merchant's hora: good for business and nimble trades. Moves can be quick and two-sided, so book profits promptly."
+      }
+    },
+    "Jupiter": {
+      "nature": "benefic",
+      "nature_note": "Great benefic; expansive, wise",
+      "do": [
+        "Investments and long-term financial planning",
+        "Banking, loans and insurance work",
+        "Education, learning and advice from elders",
+        "Religious and charitable acts",
+        "Accumulating quality positions"
+      ],
+      "dont": [
+        "Over-optimism and over-sizing",
+        "Disrespecting teachers or elders",
+        "Ignoring risk because things feel easy"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः",
+        "transliteration": "Om Graam Greem Graum Sah Gurave Namah",
+        "gayatri_devanagari": "ॐ वृषभध्वजाय विद्महे क्रुणिहस्ताय धीमहि तन्नो गुरुः प्रचोदयात्",
+        "gayatri_transliteration": "Om Vrishabha-dhvajaya Vidmahe Kruni-hastaya Dhimahi Tanno Guruh Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "Banking",
+        "Finance",
+        "Insurance",
+        "Education",
+        "Gold"
+      ],
+      "market_tone": {
+        "entries": "supportive",
+        "bias": "trend continuation",
+        "note": "Traditionally the most auspicious hora for wealth: steady, broad-based strength. Favours entries in the direction of the prevailing trend."
+      }
+    },
+    "Venus": {
+      "nature": "benefic",
+      "nature_note": "Benefic; pleasant, luxurious, artistic",
+      "do": [
+        "Buying vehicles, jewellery, clothes and luxury goods",
+        "Arts, entertainment and social events",
+        "Marriage and relationship matters",
+        "Beauty, design and comfort-related work",
+        "Steady, trend-following trades"
+      ],
+      "dont": [
+        "Over-indulgence and impulse purchases",
+        "Neglecting risk because the mood is good",
+        "Harsh speech in relationships"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ द्रां द्रीं द्रौं सः शुक्राय नमः",
+        "transliteration": "Om Draam Dreem Draum Sah Shukraya Namah",
+        "gayatri_devanagari": "ॐ अश्वध्वजाय विद्महे धनुर्हस्ताय धीमहि तन्नः शुक्रः प्रचोदयात्",
+        "gayatri_transliteration": "Om Ashva-dhvajaya Vidmahe Dhanur-hastaya Dhimahi Tannah Shukrah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "Auto",
+        "Luxury",
+        "Textiles",
+        "Entertainment",
+        "Consumer"
+      ],
+      "market_tone": {
+        "entries": "supportive",
+        "bias": "trend continuation",
+        "note": "Traditionally smooth and pleasant: consumer and auto names often find buyers. Good for continuation; less suited to contrarian bets."
+      }
+    },
+    "Saturn": {
+      "nature": "malefic",
+      "nature_note": "Great malefic; slow, disciplined, restrictive",
+      "do": [
+        "Hard, routine and labour-intensive work",
+        "Repairs, cleaning and clearing old dues",
+        "Discipline, patience and long-term planning",
+        "Accumulating slowly for the long term only"
+      ],
+      "dont": [
+        "Starting new ventures or fresh aggressive positions",
+        "Expecting quick results",
+        "Speculative, short-term bets",
+        "Travel for new beginnings"
+      ],
+      "mantra": {
+        "type": "Beeja",
+        "devanagari": "ॐ प्रां प्रीं प्रौं सः शनैश्चराय नमः",
+        "transliteration": "Om Praam Preem Praum Sah Shanaishcharaya Namah",
+        "gayatri_devanagari": "ॐ काकध्वजाय विद्महे खड्गहस्ताय धीमहि तन्नो मन्दः प्रचोदयात्",
+        "gayatri_transliteration": "Om Kakadhvajaya Vidmahe Khadga-hastaya Dhimahi Tanno Mandah Prachodayat",
+        "count": 108,
+        "count_options": [
+          11,
+          21,
+          108
+        ],
+        "audio_file": ""
+      },
+      "sectors": [
+        "Oil and gas",
+        "Mining",
+        "Infrastructure",
+        "Cement",
+        "Labour-heavy industries"
+      ],
+      "market_tone": {
+        "entries": "cautious",
+        "bias": "slow / reversal",
+        "note": "Traditionally slow and heavy: sluggish moves, delays and failed breakouts. Avoid fresh speculative entries; patient accumulation only."
+      }
+    }
+  },
+  "nodes": {
+    "_comment": "Rahu and Ketu are not hora lords; these sectors are used only when they run as Dasha lords.",
+    "Rahu": {
+      "sectors": [
+        "Technology",
+        "Foreign trade",
+        "Aviation",
+        "Chemicals",
+        "New-age / speculative stocks"
+      ]
+    },
+    "Ketu": {
+      "sectors": [
+        "Pharma research",
+        "Ayurveda / spiritual",
+        "Software",
+        "Small caps"
+      ]
+    }
+  }
+}

@@ -1,0 +1,779 @@
+[
+{
+"name": "Mumbai",
+"country": "IN",
+"lat": 19.076,
+"lon": 72.8777,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "New Delhi",
+"country": "IN",
+"lat": 28.6139,
+"lon": 77.209,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bengaluru",
+"country": "IN",
+"lat": 12.9716,
+"lon": 77.5946,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Hyderabad",
+"country": "IN",
+"lat": 17.385,
+"lon": 78.4867,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ahmedabad",
+"country": "IN",
+"lat": 23.0225,
+"lon": 72.5714,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Chennai",
+"country": "IN",
+"lat": 13.0827,
+"lon": 80.2707,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kolkata",
+"country": "IN",
+"lat": 22.5726,
+"lon": 88.3639,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Surat",
+"country": "IN",
+"lat": 21.1702,
+"lon": 72.8311,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Pune",
+"country": "IN",
+"lat": 18.5204,
+"lon": 73.8567,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Jaipur",
+"country": "IN",
+"lat": 26.9124,
+"lon": 75.7873,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Lucknow",
+"country": "IN",
+"lat": 26.8467,
+"lon": 80.9462,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kanpur",
+"country": "IN",
+"lat": 26.4499,
+"lon": 80.3319,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Nagpur",
+"country": "IN",
+"lat": 21.1458,
+"lon": 79.0882,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Indore",
+"country": "IN",
+"lat": 22.7196,
+"lon": 75.8577,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Thane",
+"country": "IN",
+"lat": 19.2183,
+"lon": 72.9781,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bhopal",
+"country": "IN",
+"lat": 23.2599,
+"lon": 77.4126,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Visakhapatnam",
+"country": "IN",
+"lat": 17.6868,
+"lon": 83.2185,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Patna",
+"country": "IN",
+"lat": 25.5941,
+"lon": 85.1376,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Vadodara",
+"country": "IN",
+"lat": 22.3072,
+"lon": 73.1812,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ghaziabad",
+"country": "IN",
+"lat": 28.6692,
+"lon": 77.4538,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ludhiana",
+"country": "IN",
+"lat": 30.901,
+"lon": 75.8573,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Agra",
+"country": "IN",
+"lat": 27.1767,
+"lon": 78.0081,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Nashik",
+"country": "IN",
+"lat": 19.9975,
+"lon": 73.7898,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Faridabad",
+"country": "IN",
+"lat": 28.4089,
+"lon": 77.3178,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Meerut",
+"country": "IN",
+"lat": 28.9845,
+"lon": 77.7064,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Rajkot",
+"country": "IN",
+"lat": 22.3039,
+"lon": 70.8022,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Varanasi",
+"country": "IN",
+"lat": 25.3176,
+"lon": 82.9739,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Srinagar",
+"country": "IN",
+"lat": 34.0837,
+"lon": 74.7973,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Aurangabad",
+"country": "IN",
+"lat": 19.8762,
+"lon": 75.3433,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Dhanbad",
+"country": "IN",
+"lat": 23.7957,
+"lon": 86.4304,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Amritsar",
+"country": "IN",
+"lat": 31.634,
+"lon": 74.8723,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Prayagraj",
+"country": "IN",
+"lat": 25.4358,
+"lon": 81.8463,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ranchi",
+"country": "IN",
+"lat": 23.3441,
+"lon": 85.3096,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Coimbatore",
+"country": "IN",
+"lat": 11.0168,
+"lon": 76.9558,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Jabalpur",
+"country": "IN",
+"lat": 23.1815,
+"lon": 79.9864,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Gwalior",
+"country": "IN",
+"lat": 26.2183,
+"lon": 78.1828,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Vijayawada",
+"country": "IN",
+"lat": 16.5062,
+"lon": 80.648,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Jodhpur",
+"country": "IN",
+"lat": 26.2389,
+"lon": 73.0243,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Madurai",
+"country": "IN",
+"lat": 9.9252,
+"lon": 78.1198,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Raipur",
+"country": "IN",
+"lat": 21.2514,
+"lon": 81.6296,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kota",
+"country": "IN",
+"lat": 25.2138,
+"lon": 75.8648,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Guwahati",
+"country": "IN",
+"lat": 26.1445,
+"lon": 91.7362,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Chandigarh",
+"country": "IN",
+"lat": 30.7333,
+"lon": 76.7794,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Mysuru",
+"country": "IN",
+"lat": 12.2958,
+"lon": 76.6394,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bhubaneswar",
+"country": "IN",
+"lat": 20.2961,
+"lon": 85.8245,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Cuttack",
+"country": "IN",
+"lat": 20.4625,
+"lon": 85.883,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Thiruvananthapuram",
+"country": "IN",
+"lat": 8.5241,
+"lon": 76.9366,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kochi",
+"country": "IN",
+"lat": 9.9312,
+"lon": 76.2673,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kozhikode",
+"country": "IN",
+"lat": 11.2588,
+"lon": 75.7804,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Dehradun",
+"country": "IN",
+"lat": 30.3165,
+"lon": 78.0322,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Noida",
+"country": "IN",
+"lat": 28.5355,
+"lon": 77.391,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Gurugram",
+"country": "IN",
+"lat": 28.4595,
+"lon": 77.0266,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Mangaluru",
+"country": "IN",
+"lat": 12.9141,
+"lon": 74.856,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Udaipur",
+"country": "IN",
+"lat": 24.5854,
+"lon": 73.7125,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ujjain",
+"country": "IN",
+"lat": 23.1765,
+"lon": 75.7885,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Tiruchirappalli",
+"country": "IN",
+"lat": 10.7905,
+"lon": 78.7047,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Salem",
+"country": "IN",
+"lat": 11.6643,
+"lon": 78.146,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Shimla",
+"country": "IN",
+"lat": 31.1048,
+"lon": 77.1734,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Jammu",
+"country": "IN",
+"lat": 32.7266,
+"lon": 74.857,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Panaji",
+"country": "IN",
+"lat": 15.4909,
+"lon": 73.8278,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Puducherry",
+"country": "IN",
+"lat": 11.9416,
+"lon": 79.8083,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Haridwar",
+"country": "IN",
+"lat": 29.9457,
+"lon": 78.1642,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Rourkela",
+"country": "IN",
+"lat": 22.2604,
+"lon": 84.8536,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Sambalpur",
+"country": "IN",
+"lat": 21.4669,
+"lon": 83.9812,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Berhampur",
+"country": "IN",
+"lat": 19.315,
+"lon": 84.7941,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Puri",
+"country": "IN",
+"lat": 19.8135,
+"lon": 85.8312,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Balasore",
+"country": "IN",
+"lat": 21.4942,
+"lon": 86.9317,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Siliguri",
+"country": "IN",
+"lat": 26.7271,
+"lon": 88.3953,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Imphal",
+"country": "IN",
+"lat": 24.817,
+"lon": 93.9368,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Shillong",
+"country": "IN",
+"lat": 25.5788,
+"lon": 91.8933,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Agartala",
+"country": "IN",
+"lat": 23.8315,
+"lon": 91.2868,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Gangtok",
+"country": "IN",
+"lat": 27.3389,
+"lon": 88.6065,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Tirupati",
+"country": "IN",
+"lat": 13.6288,
+"lon": 79.4192,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Hubballi",
+"country": "IN",
+"lat": 15.3647,
+"lon": 75.124,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Belagavi",
+"country": "IN",
+"lat": 15.8497,
+"lon": 74.4977,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Kolhapur",
+"country": "IN",
+"lat": 16.705,
+"lon": 74.2433,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Gandhinagar",
+"country": "IN",
+"lat": 23.2156,
+"lon": 72.6369,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Jamshedpur",
+"country": "IN",
+"lat": 22.8046,
+"lon": 86.2029,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bilaspur",
+"country": "IN",
+"lat": 22.0797,
+"lon": 82.1409,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Ajmer",
+"country": "IN",
+"lat": 26.4499,
+"lon": 74.6399,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bikaner",
+"country": "IN",
+"lat": 28.0229,
+"lon": 73.3119,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Gorakhpur",
+"country": "IN",
+"lat": 26.7606,
+"lon": 83.3732,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Bareilly",
+"country": "IN",
+"lat": 28.367,
+"lon": 79.4304,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Aligarh",
+"country": "IN",
+"lat": 27.8974,
+"lon": 78.088,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "Mathura",
+"country": "IN",
+"lat": 27.4924,
+"lon": 77.6737,
+"tz": "Asia/Kolkata"
+},
+{
+"name": "London",
+"country": "GB",
+"lat": 51.5074,
+"lon": -0.1278,
+"tz": "Europe/London"
+},
+{
+"name": "New York",
+"country": "US",
+"lat": 40.7128,
+"lon": -74.006,
+"tz": "America/New_York"
+},
+{
+"name": "San Francisco",
+"country": "US",
+"lat": 37.7749,
+"lon": -122.4194,
+"tz": "America/Los_Angeles"
+},
+{
+"name": "Chicago",
+"country": "US",
+"lat": 41.8781,
+"lon": -87.6298,
+"tz": "America/Chicago"
+},
+{
+"name": "Toronto",
+"country": "CA",
+"lat": 43.6532,
+"lon": -79.3832,
+"tz": "America/Toronto"
+},
+{
+"name": "Dubai",
+"country": "AE",
+"lat": 25.2048,
+"lon": 55.2708,
+"tz": "Asia/Dubai"
+},
+{
+"name": "Singapore",
+"country": "SG",
+"lat": 1.3521,
+"lon": 103.8198,
+"tz": "Asia/Singapore"
+},
+{
+"name": "Hong Kong",
+"country": "HK",
+"lat": 22.3193,
+"lon": 114.1694,
+"tz": "Asia/Hong_Kong"
+},
+{
+"name": "Tokyo",
+"country": "JP",
+"lat": 35.6762,
+"lon": 139.6503,
+"tz": "Asia/Tokyo"
+},
+{
+"name": "Sydney",
+"country": "AU",
+"lat": -33.8688,
+"lon": 151.2093,
+"tz": "Australia/Sydney"
+},
+{
+"name": "Melbourne",
+"country": "AU",
+"lat": -37.8136,
+"lon": 144.9631,
+"tz": "Australia/Melbourne"
+},
+{
+"name": "Kathmandu",
+"country": "NP",
+"lat": 27.7172,
+"lon": 85.324,
+"tz": "Asia/Kathmandu"
+},
+{
+"name": "Dhaka",
+"country": "BD",
+"lat": 23.8103,
+"lon": 90.4125,
+"tz": "Asia/Dhaka"
+},
+{
+"name": "Colombo",
+"country": "LK",
+"lat": 6.9271,
+"lon": 79.8612,
+"tz": "Asia/Colombo"
+},
+{
+"name": "Karachi",
+"country": "PK",
+"lat": 24.8607,
+"lon": 67.0011,
+"tz": "Asia/Karachi"
+},
+{
+"name": "Doha",
+"country": "QA",
+"lat": 25.2854,
+"lon": 51.531,
+"tz": "Asia/Qatar"
+},
+{
+"name": "Riyadh",
+"country": "SA",
+"lat": 24.7136,
+"lon": 46.6753,
+"tz": "Asia/Riyadh"
+},
+{
+"name": "Muscat",
+"country": "OM",
+"lat": 23.588,
+"lon": 58.3829,
+"tz": "Asia/Muscat"
+},
+{
+"name": "Kuala Lumpur",
+"country": "MY",
+"lat": 3.139,
+"lon": 101.6869,
+"tz": "Asia/Kuala_Lumpur"
+},
+{
+"name": "Bangkok",
+"country": "TH",
+"lat": 13.7563,
+"lon": 100.5018,
+"tz": "Asia/Bangkok"
+},
+{
+"name": "Frankfurt",
+"country": "DE",
+"lat": 50.1109,
+"lon": 8.6821,
+"tz": "Europe/Berlin"
+},
+{
+"name": "Paris",
+"country": "FR",
+"lat": 48.8566,
+"lon": 2.3522,
+"tz": "Europe/Paris"
+},
+{
+"name": "Zurich",
+"country": "CH",
+"lat": 47.3769,
+"lon": 8.5417,
+"tz": "Europe/Zurich"
+},
+{
+"name": "Johannesburg",
+"country": "ZA",
+"lat": -26.2041,
+"lon": 28.0473,
+"tz": "Africa/Johannesburg"
+},
+{
+"name": "Nairobi",
+"country": "KE",
+"lat": -1.2921,
+"lon": 36.8219,
+"tz": "Africa/Nairobi"
+},
+{
+"name": "Auckland",
+"country": "NZ",
+"lat": -36.8485,
+"lon": 174.7633,
+"tz": "Pacific/Auckland"
+}
+]
