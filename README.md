@@ -27,7 +27,18 @@ Built with Python 3.11, PySide6 (Qt 6) and the Swiss Ephemeris. It runs on Windo
 
 ---
 
-## Windows: setup and run
+## Windows: one-click install (easiest)
+
+1. Download the code: **Code → Download ZIP** on GitHub, then extract it.
+2. Double-click **`install_windows.bat`**.
+
+The installer finds Python 3.11 (or installs it with `winget`), builds the app, installs it to
+`%LOCALAPPDATA%\Programs\HoraTrader`, and adds **Hora Trader** shortcuts on the Desktop and in the Start Menu.
+It doesn't need admin rights. To remove the app, double-click `uninstall_windows.bat`.
+
+If Windows SmartScreen warns about the `.bat` file, click **More info → Run anyway**.
+
+## Windows: manual setup and run
 
 1. **Install Python 3.11 (64-bit)** from <https://www.python.org/downloads/windows/>.
    During setup, tick **"Add python.exe to PATH"** and keep the **py launcher**.
