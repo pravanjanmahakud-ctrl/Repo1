@@ -30,7 +30,7 @@ export function ChartSummary({ model }: { model: DashaModel }) {
   const zoneLabel = typeof model.zone === 'number' ? formatOffset(model.zone) : model.zone;
   return (
     <Card
-      title={`${model.profile.name} · ${model.profile.date} ${model.profile.time}`}
+      title={model.profile.name}
       icon={<Orbit size={16} className="text-indigo-500" />}
       actions={
         <span className="text-xs text-slate-500 dark:text-slate-400">
