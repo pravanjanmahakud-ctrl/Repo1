@@ -1,8 +1,9 @@
 import { ChartGantt, ZoomOut } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { utcToLocal } from '../lib/astro/time';
 import { childrenOf, type DashaModel } from '../lib/dasha/engine';
 import type { DashaPeriod } from '../lib/dasha/types';
+import { resolveAnchor, useMachine, zoomMachine } from '../lib/machines';
 import { fmtDate, formatDuration } from '../lib/format';
 import { Button, Card } from './ui';
 import { PLANET_COLOR, SYSTEM_ACCENT } from './theme';
@@ -15,8 +16,10 @@ interface Row {
 }
 
 export function Timeline({ model, now }: { model: DashaModel; now: number }) {
-  const [zoom, setZoom] = useState<DashaPeriod | null>(null);
+  const [zoomState, send] = useMachine(zoomMachine);
   const birth = model.birthUtc.getTime();
+  // The zoomed MD is re-resolved against the current model (never a stale period).
+  const zoom = zoomState.status === 'zoomed' ? resolveAnchor(model.vimshottari.mahadashas, zoomState.anchor) : null;
 
   const { from, to, rows } = useMemo(() => {
     const vMd = model.vimshottari.mahadashas;
@@ -56,18 +59,20 @@ export function Timeline({ model, now }: { model: DashaModel; now: number }) {
     const out: { t: number; label: string }[] = [];
     for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) {
       const t = Date.UTC(y, 0, 1);
-      if (t >= from && t <= to) out.push({ t, label: String(y) });
+      const at = ((t - from) / (to - from)) * 100;
+      if (at >= 2 && at <= 97) out.push({ t, label: String(y) }); // keep labels off the clipped edges
     }
     return out;
   }, [from, to, model.zone]);
 
   return (
     <Card
+      data-state={zoom ? 'zoomed' : 'full'}
       title={zoom ? `Timeline · ${zoom.label} Mahadasha` : 'Timeline · 120 years from birth'}
       icon={<ChartGantt size={16} className="text-indigo-500" />}
       actions={
         zoom ? (
-          <Button onClick={() => setZoom(null)}>
+          <Button onClick={() => send({ type: 'RESET' })}>
             <ZoomOut size={14} /> Full life
           </Button>
         ) : (
@@ -99,7 +104,7 @@ export function Timeline({ model, now }: { model: DashaModel; now: number }) {
                     return (
                       <button
                         key={i}
-                        onClick={() => r.zoomable && setZoom(p)}
+                        onClick={() => r.zoomable && send({ type: 'ZOOM', period: p })}
                         title={`${p.path.length ? p.path.join(' > ') + ' > ' : ''}${p.label} (${p.lords[0]})\n${fmtDate(p.start, model.zone)} → ${fmtDate(p.end, model.zone)}\n${formatDuration(p.end - p.start, model.yearBasis)}`}
                         className="absolute inset-y-0 overflow-hidden border-r border-white/70 text-[10px] font-semibold text-white transition hover:brightness-110 dark:border-slate-900/70"
                         style={{ left: `${left}%`, width: `${width}%`, background: c, cursor: r.zoomable ? 'zoom-in' : 'default' }}

@@ -15,7 +15,7 @@ Positions are calculated locally. The app needs no paid API and no server.
 cd dasha-explorer
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 49 unit tests (vitest)
+npm test           # 73 unit tests (vitest)
 npm run build      # static site in dist/, can be opened from any host
 ```
 
@@ -32,6 +32,13 @@ npm run build      # static site in dist/, can be opened from any host
 | Export | JSON (nested), CSV (flat) or PDF, with a selectable depth for each system |
 | Profiles | Several profiles are saved in LocalStorage. Light and dark mode |
 | Year length | 365.2425-day Gregorian year (default) or 360-day Savana year |
+
+## State management
+
+The UI's state is held in small, explicit state machines (`src/lib/machines/`),
+each with pure, tested transitions. [docs/state-machines.md](docs/state-machines.md)
+lists them all with diagrams, and [AGENTS.md](AGENTS.md) gives the conventions
+for contributors and coding agents.
 
 ## Folder structure
 
@@ -50,6 +57,7 @@ dasha-explorer/
 │   │   │   ├── yogini.ts       (nakshatra + 3) mod 8 start, 3 levels
 │   │   │   ├── charaDasha.ts   Savya/Apasavya, sign years, dual lords, AD order
 │   │   │   └── engine.ts       builds the full model; snapshot + shared rulers
+│   │   ├── machines/           explicit UI state machines + derived states
 │   │   ├── geo/                offline cities, Nominatim search, tz-lookup
 │   │   ├── export.ts           JSON / CSV / PDF (jsPDF + autotable)
 │   │   ├── format.ts, storage.ts

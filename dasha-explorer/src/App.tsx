@@ -1,5 +1,5 @@
-import { AppWindow, Check, CalendarSearch, ChartGantt, Download, LayoutDashboard, Layers, Moon, Pencil, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { AppWindow, CalendarSearch, ChartGantt, Check, Download, LayoutDashboard, Layers, Loader2, Moon, Pencil, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { ActiveDashboard } from './components/ActiveDashboard';
 import { BirthForm } from './components/BirthForm';
 import { ChartSummary } from './components/ChartSummary';
@@ -7,20 +7,30 @@ import { DateCheck } from './components/DateCheck';
 import { Explorer } from './components/Explorer';
 import { ExportPanel } from './components/ExportPanel';
 import { Timeline } from './components/Timeline';
-import { Button, Segmented } from './components/ui';
 import { cx } from './components/theme';
-import { buildModel, type BirthProfile } from './lib/dasha/engine';
-import type { YearBasis } from './lib/dasha/types';
+import { Button, Segmented } from './components/ui';
 import { drawAppIcon, getCapability, type DesktopApi } from './lib/claude';
-import { SAMPLE_PROFILE, loadState, newId, saveState, type StoredState } from './lib/storage';
+import type { YearBasis } from './lib/dasha/types';
+import {
+  CONFIRM_WINDOW_MS,
+  activeProfile,
+  appReducer,
+  computeView,
+  confirmMachine,
+  editorMachine,
+  installMachine,
+  isArmedFor,
+  useHashTab,
+  useMachine,
+  type TabId,
+} from './lib/machines';
+import { SAMPLE_PROFILE, loadState, newId, saveState } from './lib/storage';
 
-type Tab = 'dashboard' | 'explorer' | 'timeline' | 'check' | 'export';
-
-const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
+const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={15} /> },
   { id: 'explorer', label: 'Explorer', icon: <Layers size={15} /> },
   { id: 'timeline', label: 'Timeline', icon: <ChartGantt size={15} /> },
-  { id: 'check', label: 'Check Date', icon: <CalendarSearch size={15} /> },
+  { id: 'check-date', label: 'Check Date', icon: <CalendarSearch size={15} /> },
   { id: 'export', label: 'Export', icon: <Download size={15} /> },
 ];
 
@@ -33,83 +43,81 @@ function useNow(intervalMs = 30_000) {
   return now;
 }
 
-/** Install / open button when running as a Claude artifact; sets the desktop app icon. */
-function useDesktop() {
+/** Desktop install machine wired to the Claude `desktop` capability (no-op elsewhere). */
+function useDesktopInstall() {
+  const [state, send] = useMachine(installMachine);
   const [api, setApi] = useState<DesktopApi | null>(null);
-  const [state, setState] = useState<'available' | 'installed' | 'unavailable'>('unavailable');
   useEffect(() => {
     let alive = true;
     getCapability<DesktopApi>('desktop').then(async (d) => {
-      if (!alive || !d) return;
+      if (!alive) return;
+      if (!d) return send({ type: 'PROBED', result: 'unavailable', inApp: false });
       setApi(d);
       d.app?.dock.setIcon(drawAppIcon()).catch(() => {});
-      try {
-        const st = await d.install.state();
-        if (alive) setState(st);
-      } catch {
-        /* not offered here */
-      }
+      const result = await d.install.state().catch(() => 'unavailable' as const);
+      if (alive) send({ type: 'PROBED', result, inApp: !!d.app });
     });
     return () => {
       alive = false;
     };
-  }, []);
-  // Inside the installed app's own window `app` exists: no button needed.
-  const inApp = !!api?.app;
-  return { api, state: inApp ? 'unavailable' : state, setState };
+  }, [send]);
+
+  const request = () => {
+    if (!api || !installMachine.can(state, 'REQUEST')) return;
+    send({ type: 'REQUEST' });
+    api.install.request().then(
+      (result) => send({ type: 'REQUEST_DONE', result }),
+      () => send({ type: 'REQUEST_DONE', result: 'failed' }),
+    );
+  };
+  const open = () => {
+    if (!api?.install.open || !installMachine.can(state, 'OPEN')) return;
+    send({ type: 'OPEN' });
+    api.install.open().finally(() => send({ type: 'OPEN_DONE' }));
+  };
+  return { state, request, open, canOpen: !!api?.install.open };
 }
 
 export default function App() {
-  const [state, setState] = useState<StoredState>(loadState);
-  const [tab, setTab] = useState<Tab>('dashboard');
-  const [editing, setEditing] = useState<{ profile: BirthProfile; isNew: boolean } | null>(null);
+  const [state, dispatch] = useReducer(appReducer, undefined, loadState);
+  const [tab, setTab] = useHashTab();
+  const [editor, sendEditor] = useMachine(editorMachine);
+  const [confirm, sendConfirm] = useMachine(confirmMachine);
+  const install = useDesktopInstall();
   const now = useNow();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const desktop = useDesktop();
 
   useEffect(() => saveState(state), [state]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
   }, [state.theme]);
 
-  const active = state.profiles.find((p) => p.id === state.activeId) ?? state.profiles[0] ?? null;
+  // armed → idle after a short window; the timer belongs to the armed state.
+  useEffect(() => {
+    if (confirm.status !== 'armed') return;
+    const t = setTimeout(() => sendConfirm({ type: 'TIMEOUT' }), CONFIRM_WINDOW_MS);
+    return () => clearTimeout(t);
+  }, [confirm, sendConfirm]);
 
-  const { model, error } = useMemo(() => {
-    if (!active) return { model: null, error: null };
-    try {
-      return { model: buildModel(active, state.settings), error: null };
-    } catch (e) {
-      return { model: null, error: (e as Error).message };
-    }
-  }, [active, state.settings]);
+  const active = activeProfile(state);
+  const view = useMemo(() => computeView(active, state.settings), [active, state.settings]);
+  const armed = isArmedFor(confirm, active?.id);
 
-  const saveProfile = (p: BirthProfile) => {
-    setState((s) => {
-      const exists = s.profiles.some((x) => x.id === p.id);
-      return { ...s, profiles: exists ? s.profiles.map((x) => (x.id === p.id ? p : x)) : [...s.profiles, p], activeId: p.id };
-    });
-    setEditing(null);
-  };
-
-  const deleteActive = () => {
+  const requestDelete = () => {
     if (!active) return;
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      setTimeout(() => setConfirmDelete(false), 4000);
-      return;
+    const event = { type: 'REQUEST', id: active.id } as const;
+    const next = confirmMachine.transition(confirm, event);
+    sendConfirm(event);
+    if (next.status === 'confirmed') {
+      dispatch({ type: 'DELETE_PROFILE', id: next.id });
+      sendConfirm({ type: 'DONE' });
     }
-    setConfirmDelete(false);
-    setState((s) => {
-      const profiles = s.profiles.filter((p) => p.id !== active.id);
-      return { ...s, profiles, activeId: profiles[0]?.id ?? null };
-    });
   };
 
   const newProfile = () =>
-    setEditing({ isNew: true, profile: { ...SAMPLE_PROFILE, id: newId(), name: '', date: '1990-01-01', time: '12:00:00' } });
+    sendEditor({ type: 'NEW', draft: { ...SAMPLE_PROFILE, id: newId(), name: '', date: '1990-01-01', time: '12:00:00' } });
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" data-view={view.status}>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
           <div className="flex items-center gap-2">
@@ -123,10 +131,14 @@ export default function App() {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <select
+              id="profile-select"
               aria-label="Active profile"
               className="max-w-44 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800"
               value={active?.id ?? ''}
-              onChange={(e) => setState((s) => ({ ...s, activeId: e.target.value }))}
+              onChange={(e) => {
+                sendConfirm({ type: 'CANCEL' });
+                dispatch({ type: 'SELECT_PROFILE', id: e.target.value });
+              }}
             >
               {state.profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -140,13 +152,18 @@ export default function App() {
             </Button>
             {active && (
               <>
-                <Button onClick={() => setEditing({ profile: active, isNew: false })} title="Edit profile">
+                <Button onClick={() => sendEditor({ type: 'EDIT', profile: active })} title="Edit profile">
                   <Pencil size={14} />
                 </Button>
-                <Button variant="danger" onClick={deleteActive} title={confirmDelete ? `Click again to delete "${active.name}"` : 'Delete profile'}>
-                  {confirmDelete ? (
+                <Button
+                  variant="danger"
+                  onClick={requestDelete}
+                  data-state={armed ? 'armed' : 'idle'}
+                  title={armed ? `Click again to delete "${active.name}"` : 'Delete profile'}
+                >
+                  {armed ? (
                     <>
-                      <Check size={14} /> Delete?
+                      <Check size={14} /> Delete {active.name}?
                     </>
                   ) : (
                     <Trash2 size={14} />
@@ -154,22 +171,19 @@ export default function App() {
                 </Button>
               </>
             )}
-            {desktop.api && desktop.state === 'available' && (
-              <Button
-                title="Install Dasha Explorer as a desktop app"
-                onClick={() => desktop.api!.install.request().then((r) => r === 'installed' && desktop.setState('installed'), () => {})}
-              >
-                <AppWindow size={14} />
-                <span className="hidden md:inline">Install app</span>
+            {(install.state.status === 'available' || install.state.status === 'requesting') && (
+              <Button title="Install Dasha Explorer as a desktop app" onClick={install.request} disabled={install.state.status === 'requesting'} data-state={install.state.status}>
+                {install.state.status === 'requesting' ? <Loader2 size={14} className="animate-spin" /> : <AppWindow size={14} />}
+                <span className="hidden md:inline">{install.state.status === 'requesting' ? 'Installing…' : 'Install app'}</span>
               </Button>
             )}
-            {desktop.api?.install.open && desktop.state === 'installed' && (
-              <Button title="Open the installed desktop app" onClick={() => desktop.api!.install.open!().catch(() => {})}>
+            {install.canOpen && (install.state.status === 'installed' || install.state.status === 'opening') && (
+              <Button title="Open the installed desktop app" onClick={install.open} disabled={install.state.status === 'opening'} data-state={install.state.status}>
                 <AppWindow size={14} />
                 <span className="hidden md:inline">Open app</span>
               </Button>
             )}
-            <Button variant="ghost" title="Toggle dark mode" onClick={() => setState((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
+            <Button variant="ghost" title={state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => dispatch({ type: 'TOGGLE_THEME' })}>
               {state.theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </Button>
           </div>
@@ -177,7 +191,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-5">
-        {!active && (
+        {view.status === 'empty' && (
           <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
             <p className="mb-3 text-slate-600 dark:text-slate-400">No birth profiles yet.</p>
             <Button variant="primary" onClick={newProfile}>
@@ -185,16 +199,31 @@ export default function App() {
             </Button>
           </div>
         )}
-        {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">Calculation failed: {error}</div>}
-        {model && (
+        {view.status === 'error' && (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+            Calculation failed: {view.message}.{' '}
+            {active && (
+              <button className="font-semibold underline" onClick={() => sendEditor({ type: 'EDIT', profile: active })}>
+                Edit the profile
+              </button>
+            )}
+          </div>
+        )}
+        {view.status === 'ready' && (
           <>
-            <ChartSummary model={model} />
+            <ChartSummary model={view.model} />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <nav className="flex flex-wrap gap-1">
+              <nav role="tablist" aria-label="Views" className="flex flex-wrap gap-1">
                 {TABS.map((t) => (
-                  <button
+                  <a
                     key={t.id}
-                    onClick={() => setTab(t.id)}
+                    href={`#${t.id}`}
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setTab(t.id);
+                    }}
                     className={cx(
                       'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition',
                       tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800',
@@ -202,14 +231,14 @@ export default function App() {
                   >
                     {t.icon}
                     {t.label}
-                  </button>
+                  </a>
                 ))}
               </nav>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 Dasha year
                 <Segmented<YearBasis>
                   value={state.settings.yearBasis}
-                  onChange={(v) => setState((s) => ({ ...s, settings: { ...s.settings, yearBasis: v } }))}
+                  onChange={(basis) => dispatch({ type: 'SET_YEAR_BASIS', basis })}
                   options={[
                     { value: 'gregorian', label: '365.2425 d' },
                     { value: 'savana', label: '360 d Savana' },
@@ -217,16 +246,18 @@ export default function App() {
                 />
               </div>
             </div>
-            {tab === 'dashboard' && (
-              <>
-                <ActiveDashboard model={model} now={now} />
-                <Timeline model={model} now={now} />
-              </>
-            )}
-            {tab === 'explorer' && <Explorer key={model.profile.id} model={model} now={now} />}
-            {tab === 'timeline' && <Timeline model={model} now={now} />}
-            {tab === 'check' && <DateCheck key={model.profile.id} model={model} now={now} />}
-            {tab === 'export' && <ExportPanel model={model} />}
+            <div role="tabpanel" data-tab={tab}>
+              {tab === 'dashboard' && (
+                <div className="space-y-4">
+                  <ActiveDashboard model={view.model} now={now} />
+                  <Timeline key={view.model.profile.id} model={view.model} now={now} />
+                </div>
+              )}
+              {tab === 'explorer' && <Explorer key={view.model.profile.id} model={view.model} now={now} />}
+              {tab === 'timeline' && <Timeline key={view.model.profile.id} model={view.model} now={now} />}
+              {tab === 'check-date' && <DateCheck key={view.model.profile.id} model={view.model} now={now} />}
+              {tab === 'export' && <ExportPanel model={view.model} />}
+            </div>
           </>
         )}
         <footer className="pt-4 text-center text-[11px] text-slate-500">
@@ -234,7 +265,17 @@ export default function App() {
         </footer>
       </main>
 
-      {editing && <BirthForm initial={editing.profile} isNew={editing.isNew} onSave={saveProfile} onCancel={() => setEditing(null)} />}
+      {editor.status !== 'closed' && (
+        <BirthForm
+          initial={editor.status === 'creating' ? editor.draft : editor.profile}
+          isNew={editor.status === 'creating'}
+          onSave={(profile) => {
+            dispatch({ type: 'UPSERT_PROFILE', profile });
+            sendEditor({ type: 'CLOSE' });
+          }}
+          onCancel={() => sendEditor({ type: 'CLOSE' })}
+        />
+      )}
     </div>
   );
 }

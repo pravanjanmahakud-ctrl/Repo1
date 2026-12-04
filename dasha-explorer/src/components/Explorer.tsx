@@ -1,37 +1,26 @@
 import { ChevronRight, Crosshair, Home, Layers } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { childrenOf, type DashaModel } from '../lib/dasha/engine';
+import { activeChain, LEVEL_ABBR, LEVEL_NAMES, contains } from '../lib/dasha/types';
 import { SYSTEM_DEPTH, SYSTEM_LABEL, type SystemId } from '../lib/export';
-import { LEVEL_ABBR, LEVEL_NAMES, contains, type DashaPeriod } from '../lib/dasha/types';
 import { fmtDate, formatDuration, progress } from '../lib/format';
-import { Button, Card, PlanetChip, ProgressBar, Segmented } from './ui';
+import { drillMachine, resolvePath, useMachine } from '../lib/machines';
 import { SYSTEM_ACCENT, cx } from './theme';
+import { Button, Card, PlanetChip, ProgressBar, Segmented } from './ui';
 
 export function Explorer({ model, now }: { model: DashaModel; now: number }) {
-  const [system, setSystem] = useState<SystemId>('vimshottari');
-  const [stack, setStack] = useState<DashaPeriod[]>([]);
+  const [nav, send] = useMachine(drillMachine);
+  const { system } = nav;
   const depth = SYSTEM_DEPTH[system];
+  const children = useMemo(() => (p: Parameters<typeof childrenOf>[1]) => childrenOf(model, p), [model]);
+  // Anchors are resolved against the *current* model, so recalculations never show stale dates.
+  const stack = useMemo(() => resolvePath(model[system].mahadashas, nav.path, children), [model, system, nav.path, children]);
   const parent = stack.at(-1);
-  const list = useMemo(() => (parent ? childrenOf(model, parent) : model[system].mahadashas), [model, parent, system]);
+  const list = useMemo(() => (parent ? children(parent) : model[system].mahadashas), [model, parent, system, children]);
   const level = parent ? parent.level + 1 : 1;
   const accent = SYSTEM_ACCENT[system];
 
-  const switchSystem = (s: SystemId) => {
-    setSystem(s);
-    setStack([]);
-  };
-
-  const jumpToNow = () => {
-    const chain: DashaPeriod[] = [];
-    let l = model[system].mahadashas;
-    for (let i = 0; i < depth - 1; i++) {
-      const hit = l.find((p) => contains(p, now));
-      if (!hit) break;
-      chain.push(hit);
-      l = childrenOf(model, hit);
-    }
-    setStack(chain);
-  };
+  const jumpToNow = () => send({ type: 'JUMP', periods: activeChain(model[system].mahadashas, now, children, depth - 1) });
 
   return (
     <Card
@@ -41,7 +30,7 @@ export function Explorer({ model, now }: { model: DashaModel; now: number }) {
         <>
           <Segmented
             value={system}
-            onChange={switchSystem}
+            onChange={(s: SystemId) => send({ type: 'SELECT_SYSTEM', system: s })}
             options={(['vimshottari', 'yogini', 'chara'] as SystemId[]).map((s) => ({ value: s, label: SYSTEM_LABEL[s] }))}
           />
           <Button onClick={jumpToNow} title="Open the currently running periods">
@@ -50,14 +39,14 @@ export function Explorer({ model, now }: { model: DashaModel; now: number }) {
         </>
       }
     >
-      <nav className="sticky top-14 z-10 -mx-4 -mt-4 mb-3 flex flex-wrap items-center gap-1 border-b border-slate-100 bg-white/90 px-4 py-2 text-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-        <button onClick={() => setStack([])} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+      <nav aria-label="Breadcrumb" data-depth={stack.length} className="sticky top-14 z-10 -mx-4 -mt-4 mb-3 flex flex-wrap items-center gap-1 border-b border-slate-100 bg-white/90 px-4 py-2 text-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+        <button onClick={() => send({ type: 'UP_TO', depth: 0 })} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
           <Home size={13} /> {SYSTEM_LABEL[system]}
         </button>
         {stack.map((p, i) => (
           <span key={i} className="inline-flex items-center gap-1">
             <ChevronRight size={14} className="text-slate-400" />
-            <button onClick={() => setStack(stack.slice(0, i + 1))} className="rounded px-1.5 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onClick={() => send({ type: 'UP_TO', depth: i + 1 })} aria-current={i === stack.length - 1 ? 'page' : undefined} className="rounded px-1.5 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800">
               <span className="text-[11px] font-semibold text-slate-500">{LEVEL_ABBR[p.level - 1]}</span> {p.label}
             </button>
           </span>
@@ -84,7 +73,10 @@ export function Explorer({ model, now }: { model: DashaModel; now: number }) {
               return (
                 <tr
                   key={i}
-                  onClick={() => canDrill && setStack([...stack, p])}
+                  onClick={() => canDrill && send({ type: 'OPEN', period: p, maxDepth: depth })}
+                  onKeyDown={(e) => canDrill && (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), send({ type: 'OPEN', period: p, maxDepth: depth }))}
+                  tabIndex={canDrill ? 0 : undefined}
+                  data-state={active ? 'active' : past ? 'past' : 'future'}
                   className={cx(canDrill && 'cursor-pointer', 'transition hover:bg-slate-50 dark:hover:bg-slate-800/50', active && 'bg-indigo-50/70 dark:bg-indigo-500/10', past && 'text-slate-400 dark:text-slate-500')}
                 >
                   <td className="py-2 pr-2">
