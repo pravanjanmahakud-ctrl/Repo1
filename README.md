@@ -147,6 +147,15 @@ Weekends are flagged as closed. **Exchange holidays are not modelled**, so check
 
 ---
 
+## State machines
+
+Every event-driven workflow is an explicit, tested state machine. These are location detection, city search, hora alerts, the chant session, the window lifecycle and the Today-tab date mode.
+Clock- and score-based states (market phase, window rating, tone, harmony band, profile status) are explicit enums.
+See **[docs/state-machines.md](docs/state-machines.md)** for diagrams. That file is generated from the code with
+`python -m hora_trader.machines --write`, and a test fails if it is out of date.
+
+---
+
 ## Editing the guidance data
 
 All planet guidance (nature, do's and don'ts, mantras, counts, sectors, market tone) lives in
@@ -173,6 +182,9 @@ You can set the `HORA_TRADER_HOME` environment variable to use a different folde
 run.py                     launcher / PyInstaller entry point
 hora_trader/
   app.py                   QApplication bootstrap
+  fsm.py                   tiny state-machine core (MachineSpec / StateMachine)
+  machines.py              registry of all machines + docs generator
+  japa.py                  chant-session machine
   astro/
     planets.py             planets, Chaldean order, weekday lords, friendship table
     ephemeris.py           Swiss Ephemeris wrapper (sunrise/sunset, sidereal longitudes, lagna)
@@ -193,6 +205,7 @@ hora_trader/
 tests/
   test_hora.py             weekday lords, sunrise rule, Chaldean sequence, DST
   test_dasha.py            nakshatra lords, dasha balance, sub-periods, dignities, harmony
+  test_state_machines.py   every machine, the races they prevent, docs freshness
 hora_trader.spec           PyInstaller spec
 build_windows.bat          one-click Windows build
 ```

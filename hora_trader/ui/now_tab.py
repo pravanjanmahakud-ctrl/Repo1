@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from ..astro.hora import Hora, horas_from
 from ..market.harmony import RELATION_COLOR
 from .chant import open_chant
+from ..data.storage import ProfileStatus
 from .state import AppState
 from .theme import TONE_COLORS
 from .widgets import CountdownRing, FitScrollArea, MiniHoraCard, Panel, fmt_td, hline
@@ -156,7 +157,7 @@ class NowTab(QWidget):
         nxt = horas_from(now, st.location, 4)[1:]
         for card, hh in zip(self.next_cards, nxt):
             g = st.guidance[hh.lord]
-            card.set_hora(hh, g.tone.entries.capitalize(), TONE_COLORS.get(g.tone.entries, "#fff"),
+            card.set_hora(hh, g.tone.entries.capitalize(), TONE_COLORS[g.tone.entries],
                           st.short_fmt, fmt_td((hh.start - now).total_seconds()))
         self._render_harmony(h, now)
         self.scroll.fit()
@@ -173,7 +174,7 @@ class NowTab(QWidget):
         self.lbl_nature.setStyleSheet(f"background:{nat_col};")
         self.lbl_nature.setToolTip(g.nature_note)
         self.lbl_tone.setText(f"{g.tone.entries.capitalize()} for entries")
-        self.lbl_tone.setStyleSheet(f"background:{TONE_COLORS.get(g.tone.entries, '#888')};")
+        self.lbl_tone.setStyleSheet(f"background:{TONE_COLORS[g.tone.entries]};")
         self.lbl_bias.setText(f"<b>Market bias:</b> {g.tone.bias}<br><i>{g.tone.note}</i>"
                               f"<br><span style='color:#8B93A7'>{g.nature_note} · traditional note only</span>")
         self.lbl_do.setText("<b style='color:#30D158'>✔ Favourable</b><br>" + "<br>".join(f"• {x}" for x in g.do))
@@ -200,15 +201,20 @@ class NowTab(QWidget):
         harm = st.harmony(h.lord, now)
         if not harm:
             self.lbl_h_score.setText("—")
-            self.lbl_h_band.setText("Add your birth details in the <b>Dasha</b> tab to see "
-                                    "your personal Hora–Dasha Harmony.")
+            self.lbl_h_score.setStyleSheet("")
+            if st.profile_status is ProfileStatus.ERROR:
+                self.lbl_h_band.setText("Your birth profile could not be computed – check it in the "
+                                        "<b>Dasha</b> tab.")
+            else:
+                self.lbl_h_band.setText("Add your birth details in the <b>Dasha</b> tab to see "
+                                        "your personal Hora–Dasha Harmony.")
             self.lbl_h_rel.setText(st.profile_error)
             self.lbl_h_break.setText("")
             return
-        col = "#30D158" if harm.score >= 70 else "#FF9F0A" if harm.score >= 50 else "#FF453A"
+        col = harm.band.color
         self.lbl_h_score.setText(f"{harm.score}<span style='font-size:12pt'>/100</span>")
         self.lbl_h_score.setStyleSheet(f"color:{col};")
-        self.lbl_h_band.setText(harm.band)
+        self.lbl_h_band.setText(str(harm.band))
         rows = "".join(
             f"<tr><td>{r.level}</td><td><b>{r.lord.symbol} {r.lord.value}</b></td>"
             f"<td style='color:{RELATION_COLOR[r.relation]}'><b>{r.relation.value}</b> ({r.note})</td></tr>"

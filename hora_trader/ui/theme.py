@@ -5,6 +5,8 @@ from __future__ import annotations
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication
 
+from ..market.states import TONE_COLORS  # noqa: F401  (re-exported for UI modules)
+
 BG = "#0F1115"
 PANEL = "#171A21"
 PANEL_2 = "#1E222B"
@@ -12,7 +14,6 @@ BORDER = "#2A2F3A"
 TEXT = "#E6E8EE"
 MUTED = "#8B93A7"
 ACCENT = "#F5A623"
-TONE_COLORS = {"supportive": "#30D158", "neutral": "#FF9F0A", "cautious": "#FF453A"}
 
 STYLESHEET = f"""
 QWidget {{ background: {BG}; color: {TEXT}; font-size: 10pt; }}

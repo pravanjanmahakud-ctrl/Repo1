@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ..astro.planets import HORA_PLANETS, Planet
+from ..market.states import Tone
 from .paths import resource_dir, user_data_dir
 
 DEFAULT_FILE = "hora_guidance.json"
@@ -28,7 +29,7 @@ class Mantra:
 
 @dataclass(frozen=True)
 class MarketTone:
-    entries: str   # supportive | neutral | cautious
+    entries: Tone
     bias: str
     note: str
 
@@ -80,7 +81,7 @@ def _parse(raw: dict[str, Any], fallback: dict[str, Any]) -> dict[Planet, Planet
                 str(m.get("audio_file", "")),
             ),
             sectors=tuple(d["sectors"]),
-            tone=MarketTone(str(t["entries"]).lower(), t["bias"], t["note"]),
+            tone=MarketTone(Tone.parse(t["entries"]), t["bias"], t["note"]),
         )
     return out
 

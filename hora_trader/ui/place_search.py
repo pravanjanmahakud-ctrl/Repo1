@@ -1,4 +1,8 @@
-"""Reusable city search widget (offline list first, then OpenStreetMap)."""
+"""Reusable city search widget (offline list first, then OpenStreetMap).
+
+A thin view over :class:`~hora_trader.location.search.CitySearchSession`;
+results from an older query never overwrite a newer one.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +10,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLineEdit, QPushButton, QWidget
 
 from ..location.geo import CityResult, search_cities, search_offline
+from ..location.search import CitySearchSession, SearchState
 from .state import run_async
 
 
@@ -29,32 +34,32 @@ class PlaceSearch(QWidget):
         lay.addWidget(self.edit, 2)
         lay.addWidget(self.btn)
         lay.addWidget(self.results, 3)
-        self._items: list[CityResult] = []
+        self.session = CitySearchSession()
+        self.session.machine.subscribe(lambda _p, _e, _n: self._render())
 
     def search(self) -> None:
         q = self.edit.text().strip()
         if not q:
             return
-        self._show(search_offline(q), searching=True)
-        self.btn.setEnabled(False)
-        run_async(lambda: search_cities(q, online=True), self._done)
+        token = self.session.submit(q, search_offline(q))
+        run_async(lambda: search_cities(q, online=True),
+                  lambda res: self.session.complete(token, None if isinstance(res, Exception) else res))
 
-    def _done(self, res) -> None:
-        self.btn.setEnabled(True)
-        if isinstance(res, Exception):
-            res = search_offline(self.edit.text())
-        self._show(res, searching=False)
-
-    def _show(self, items: list[CityResult], searching: bool) -> None:
-        self._items = list(items)
+    def _render(self) -> None:
+        st = self.session.state
+        items = self.session.results
+        self.btn.setText("Searching…" if st is SearchState.SEARCHING else "Search")
         self.results.clear()
-        if not items:
-            self.results.addItem("Searching online…" if searching else "No results")
-            return
         for c in items:
             self.results.addItem(c.label())
-        self.results.showPopup() if not searching else None
+        if st is SearchState.SEARCHING:
+            self.results.addItem("Searching online…")
+        elif st is SearchState.EMPTY:
+            self.results.addItem("No results – try another spelling or enter coordinates")
+        elif st is SearchState.RESULTS:
+            self.results.showPopup()
 
     def _choose(self, idx: int) -> None:
-        if 0 <= idx < len(self._items):
-            self.picked.emit(self._items[idx])
+        items: list[CityResult] = self.session.results
+        if 0 <= idx < len(items):
+            self.picked.emit(items[idx])

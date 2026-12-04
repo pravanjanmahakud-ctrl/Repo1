@@ -16,10 +16,10 @@ from ..astro.ephemeris import HAVE_SWE
 from ..astro.hora import Location
 from ..data import guidance as guidance_mod
 from ..data.paths import user_data_dir
-from ..location.geo import all_timezones, detect_by_ip, timezone_for, valid_tz
-from .os_location import request_os_location
+from ..location.detection import STATUS_TEXT, DetectState
+from ..location.geo import all_timezones, timezone_for, valid_tz
 from .place_search import PlaceSearch
-from .state import AppState, run_async
+from .state import AppState
 from .widgets import FitScrollArea
 
 
@@ -46,7 +46,9 @@ class SettingsTab(QWidget):
         self.btn_os.clicked.connect(self.detect_os)
         btns.addWidget(self.btn_ip)
         btns.addWidget(self.btn_os)
-        btns.addStretch()
+        self.lbl_detect = QLabel()
+        self.lbl_detect.setObjectName("Muted")
+        btns.addWidget(self.lbl_detect, 1)
         fl.addRow("Detect", btns)
         self.chk_auto = QCheckBox("Auto-detect on start-up")
         fl.addRow("", self.chk_auto)
@@ -139,6 +141,7 @@ class SettingsTab(QWidget):
         root.addStretch()
 
         state.location_changed.connect(self._load)
+        state.detection_changed.connect(self._on_detection)
         self._load()
 
     def _load(self) -> None:
@@ -187,37 +190,20 @@ class SettingsTab(QWidget):
         self.state.set_location(Location(self.m_name.text().strip() or "Custom",
                                          self.m_lat.value(), self.m_lon.value(), tz))
 
-    # ---- detection -------------------------------------------------------------
-    def detect_ip(self, silent: bool = False) -> None:
-        self.btn_ip.setEnabled(False)
+    # ---- detection (state machine lives in AppState; see location/detection.py) ----
+    def detect_ip(self, silent: bool = False) -> None:  # noqa: ARG002 - kept for compatibility
+        self.state.detect_location()
 
-        def done(loc) -> None:
-            self.btn_ip.setEnabled(True)
-            if isinstance(loc, Location):
-                self.state.set_location(loc)
-            elif not silent:
-                QMessageBox.information(self, "Location", "IP geolocation failed (offline?). "
-                                        "Trying the OS location service…")
-                self.detect_os()
-            else:
-                self.detect_os(silent=True)
+    def detect_os(self, silent: bool = False) -> None:  # noqa: ARG002 - kept for compatibility
+        self.state.detect_location(os_only=True)
 
-        run_async(detect_by_ip, done)
-
-    def detect_os(self, silent: bool = False) -> None:
-        self.btn_os.setEnabled(False)
-
-        def done(res) -> None:
-            self.btn_os.setEnabled(True)
-            if res is None:
-                if not silent:
-                    QMessageBox.information(self, "Location", "OS location service unavailable. "
-                                            "Use city search or enter coordinates manually.")
-                return
-            lat, lon = res
-            self.state.set_location(Location("Current position", lat, lon, timezone_for(lat, lon)))
-
-        request_os_location(self, done)
+    def _on_detection(self, st: DetectState) -> None:
+        busy = st in (DetectState.DETECTING_IP, DetectState.DETECTING_OS)
+        self.btn_ip.setEnabled(not busy)
+        self.btn_os.setEnabled(not busy)
+        colour = "#FF453A" if st is DetectState.FAILED else "#8B93A7"
+        self.lbl_detect.setStyleSheet(f"color:{colour};")
+        self.lbl_detect.setText(STATUS_TEXT[st])
 
     # ---- guidance file ---------------------------------------------------------------
     def _open_json(self) -> None:

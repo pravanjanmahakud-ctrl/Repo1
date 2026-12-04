@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from ..astro.chart import Dignity, NatalChart
 from ..astro.dasha import DashaState
 from ..astro.planets import Planet, Relation, natural_relation
+from .states import HarmonyBand
 
 LEVELS: tuple[tuple[str, float], ...] = (
     ("Mahadasha", 0.5), ("Antardasha", 0.3), ("Pratyantardasha", 0.2),
@@ -88,12 +89,8 @@ class Harmony:
     relations: tuple[LordRelation, ...]
 
     @property
-    def band(self) -> str:
-        if self.score >= 70:
-            return "High harmony"
-        if self.score >= 50:
-            return "Moderate harmony"
-        return "Low harmony – caution"
+    def band(self) -> HarmonyBand:
+        return HarmonyBand.of(self.score)
 
     def explain(self) -> str:
         lines = [f"Hora–Dasha Harmony for {self.hora_lord.value} hora: {self.score}/100 ({self.band})"]

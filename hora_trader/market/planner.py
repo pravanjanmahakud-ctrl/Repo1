@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
 from ..astro.chart import NatalChart
@@ -12,12 +12,15 @@ from ..astro.hora import Hora, Location, horas_between
 from ..astro.planets import Planet
 from ..data.guidance import PlanetGuidance
 from .harmony import Harmony, compute_harmony
+from .states import (
+    GREEN_MIN, RATING_COLORS, RED_BELOW, TONE_POINTS, MarketPhase, Rating, market_phase,
+    phase_label, rate,
+)
 
-TONE_POINTS: dict[str, int] = {"supportive": 10, "neutral": 0, "cautious": -12}
-GREEN, AMBER, RED = "green", "amber", "red"
-RATING_COLORS: dict[str, str] = {GREEN: "#30D158", AMBER: "#FF9F0A", RED: "#FF453A"}
+# Back-compat aliases (StrEnum members compare equal to these strings).
+GREEN, AMBER, RED = Rating.GREEN, Rating.AMBER, Rating.RED
 NO_PROFILE_BASE = 55
-GREEN_MIN, RED_BELOW = 65, 45
+__all__ = ["GREEN_MIN", "RED_BELOW", "RATING_COLORS", "MarketPhase", "Rating", "rate"]
 
 
 @dataclass(frozen=True)
@@ -25,7 +28,7 @@ class MarketWindow:
     start: datetime
     end: datetime
     hora: Hora
-    rating: str
+    rating: Rating
     score: int
     reason: str
     harmony: Harmony | None = None
@@ -56,6 +59,13 @@ class MarketPlan:
     def window_at(self, dt: datetime) -> MarketWindow | None:
         return next((w for w in self.windows if w.start <= dt < w.end), None)
 
+    @property
+    def weekend(self) -> bool:
+        return self.closed_reason is not None
+
+    def phase(self, now: datetime) -> MarketPhase:
+        return market_phase(now, self.open, self.close, self.weekend)
+
 
 def market_session(d: date, open_s: str, close_s: str, market_tz: str,
                    local_tz: ZoneInfo) -> tuple[datetime, datetime]:
@@ -64,14 +74,6 @@ def market_session(d: date, open_s: str, close_s: str, market_tz: str,
     o = datetime.combine(d, time.fromisoformat(open_s), tzinfo=mtz)
     c = datetime.combine(d, time.fromisoformat(close_s), tzinfo=mtz)
     return o.astimezone(local_tz), c.astimezone(local_tz)
-
-
-def rate(score: int) -> str:
-    if score >= GREEN_MIN:
-        return GREEN
-    if score < RED_BELOW:
-        return RED
-    return AMBER
 
 
 def build_plan(
@@ -98,7 +100,7 @@ def build_plan(
         plan.closed_reason = "Market closed (weekend). Showing the plan for reference."
     for h in horas_between(o, c, loc):
         g = guidance[h.lord]
-        tone = TONE_POINTS.get(g.tone.entries, 0)
+        tone = TONE_POINTS[g.tone.entries]
         harm = compute_harmony(h.lord, state, chart) if state and chart else None
         base = harm.score if harm else NO_PROFILE_BASE
         score = max(0, min(100, base + tone))
@@ -119,11 +121,5 @@ def fmt_window(w: MarketWindow, fmt: str = "%H:%M") -> str:
 
 
 def market_status(now: datetime, plan: MarketPlan) -> str:
-    if plan.closed_reason:
-        return "Closed"
-    if now < plan.open:
-        mins = int((plan.open - now) / timedelta(minutes=1))
-        return f"Opens in {mins // 60}h {mins % 60:02d}m"
-    if now >= plan.close:
-        return "Closed for the day"
-    return "Market open"
+    """Human-readable market phase (kept for compatibility; see :class:`MarketPhase`)."""
+    return phase_label(plan.phase(now), now, plan.open)

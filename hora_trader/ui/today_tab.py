@@ -15,7 +15,10 @@ from PySide6.QtWidgets import (
 from ..astro.hora import VedicDay, vedic_day
 from ..market.export import export_csv, plan_html
 from ..market.planner import RATING_COLORS, MarketPlan
+from ..market.states import Rating
+from ..data.storage import ProfileStatus
 from .state import AppState
+from .states import TODAY_DATE_MODE, DateEvent, DateMode
 from .theme import TONE_COLORS
 from .widgets import MarketTimeline, Panel
 
@@ -28,7 +31,8 @@ class TodayTab(QWidget):
         self.state = state
         self._day: VedicDay | None = None
         self._plan: MarketPlan | None = None
-        self._pinned: date | None = None  # None = follow today
+        self.mode = TODAY_DATE_MODE.create()
+        self._pinned: date | None = None  # only meaningful in DateMode.PINNED
         root = QVBoxLayout(self)
 
         bar = QHBoxLayout()
@@ -87,6 +91,7 @@ class TodayTab(QWidget):
         self.refresh(self.state.now())
 
     def _go_today(self) -> None:
+        self.mode.send(DateEvent.GO_TODAY)
         self._pinned = None
         self.date.blockSignals(True)
         now = self.state.now()
@@ -96,11 +101,24 @@ class TodayTab(QWidget):
         self._invalidate()
 
     def _date_changed(self, qd: QDate) -> None:
-        self._pinned = date(qd.year(), qd.month(), qd.day())
+        picked = date(qd.year(), qd.month(), qd.day())
+        if picked == self.state.day_for(self.state.now()).civil_date:
+            self.mode.send(DateEvent.GO_TODAY)  # back to auto-advancing at sunrise
+            self._pinned = None
+        else:
+            self.mode.send(DateEvent.PICK_DATE)
+            self._pinned = picked
         self._invalidate()
 
     def _selected(self, now: datetime) -> date:
-        return self._pinned or self.state.day_for(now).civil_date
+        if self.mode.is_in(DateMode.PINNED) and self._pinned:
+            return self._pinned
+        today = self.state.day_for(now).civil_date
+        if self.date.date().toPython() != today:  # keep the picker in sync after sunrise
+            self.date.blockSignals(True)
+            self.date.setDate(QDate(today.year, today.month, today.day))
+            self.date.blockSignals(False)
+        return today
 
     def refresh(self, now: datetime) -> None:
         d = self._selected(now)
@@ -138,7 +156,7 @@ class TodayTab(QWidget):
                     f.setBold(True)
                     it.setFont(f)
                 if c == 6:
-                    it.setForeground(QColor(TONE_COLORS.get(g.tone.entries, "#fff")))
+                    it.setForeground(QColor(TONE_COLORS[g.tone.entries]))
                 if ov_min:
                     bg = QColor(RATING_COLORS[win.rating]) if win else QColor("#3A3320")
                     bg.setAlpha(55)
@@ -170,7 +188,7 @@ class TodayTab(QWidget):
             parts.append(f"<b style='color:#FF9F0A'>{plan.closed_reason}</b>")
         parts.append(f"<b>Best windows for entries:</b> {wl(plan.best)}")
         parts.append(f"<b>Windows to avoid:</b> {wl(plan.avoid)}")
-        amber = [w for w in plan.windows if w.rating == "amber"]
+        amber = [w for w in plan.windows if w.rating is Rating.AMBER]
         parts.append(f"<b>Neutral / selective:</b> {wl(amber)}")
         if plan.dasha_sectors:
             sec = " · ".join(f"<b>{l.symbol} {l.value}</b>: {', '.join(s)}" for l, s in plan.dasha_sectors.items())
@@ -210,7 +228,7 @@ class TodayTab(QWidget):
 
     def harmony_text(self) -> str:
         st = self.state
-        if not self._plan or not st.chart:
+        if not self._plan or st.profile_status is not ProfileStatus.READY:
             return ""
         o = self._plan.open
         state = st.dasha(o)

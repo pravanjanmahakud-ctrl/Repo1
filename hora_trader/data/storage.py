@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -59,6 +60,14 @@ class Settings:
 
     def save(self, path: Path | None = None) -> None:
         _write(path or user_data_dir() / "settings.json", asdict(self))
+
+
+class ProfileStatus(StrEnum):
+    """Derived status of the personal Dasha layer."""
+
+    MISSING = "No birth profile yet"
+    ERROR = "Profile could not be computed"
+    READY = "Profile ready"
 
 
 @dataclass

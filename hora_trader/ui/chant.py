@@ -1,4 +1,4 @@
-"""Chant (japa) counter with optional auto-pacing and audio playback."""
+"""Chant (japa) counter dialog: a thin view over :class:`~hora_trader.japa.JapaSession`."""
 
 from __future__ import annotations
 
@@ -11,6 +11,15 @@ from PySide6.QtWidgets import (
 )
 
 from ..data.guidance import PlanetGuidance
+from ..japa import JapaEvent, JapaSession, JapaState
+
+AUTO_LABEL = {JapaState.AUTO: "Pause auto"}
+STATUS = {
+    JapaState.READY: "Press Space or “Count +1” for each repetition, or start auto-pace.",
+    JapaState.COUNTING: "Counting…",
+    JapaState.AUTO: "Auto-pace running.",
+    JapaState.COMPLETE: "Complete. 🙏  Raise the target to continue, or reset.",
+}
 
 
 class ChantDialog(QDialog):
@@ -21,7 +30,7 @@ class ChantDialog(QDialog):
         self.g = g
         self.setWindowTitle(f"{g.planet.value} mantra – chant timer")
         self.setMinimumWidth(460)
-        self.count = 0
+        self.session = JapaSession(g.mantra.count)
         lay = QVBoxLayout(self)
         dev = QLabel(g.mantra.devanagari)
         dev.setAlignment(Qt.AlignCenter)
@@ -41,7 +50,8 @@ class ChantDialog(QDialog):
         for o in opts:
             self.target.addItem(str(o), o)
         self.target.setCurrentIndex(opts.index(g.mantra.count))
-        self.target.currentIndexChanged.connect(self._update)
+        self.target.currentIndexChanged.connect(
+            lambda _i: (self.session.set_target(int(self.target.currentData())), self._render()))
         row.addWidget(self.target)
         row.addSpacing(16)
         row.addWidget(QLabel("Auto pace (s):"))
@@ -49,6 +59,7 @@ class ChantDialog(QDialog):
         self.pace.setRange(1.0, 30.0)
         self.pace.setValue(4.0)
         self.pace.setSingleStep(0.5)
+        self.pace.valueChanged.connect(lambda v: self.timer.setInterval(int(v * 1000)))
         row.addWidget(self.pace)
         row.addStretch()
         lay.addLayout(row)
@@ -59,14 +70,17 @@ class ChantDialog(QDialog):
         lay.addWidget(self.counter)
         self.bar = QProgressBar()
         lay.addWidget(self.bar)
+        self.status = QLabel()
+        self.status.setAlignment(Qt.AlignCenter)
+        self.status.setObjectName("Muted")
+        lay.addWidget(self.status)
 
         btns = QHBoxLayout()
         self.btn_count = QPushButton("Count +1  (Space)")
         self.btn_count.setObjectName("Primary")
         self.btn_count.clicked.connect(self.increment)
         self.btn_auto = QPushButton("Start auto")
-        self.btn_auto.setCheckable(True)
-        self.btn_auto.toggled.connect(self._toggle_auto)
+        self.btn_auto.clicked.connect(self._toggle_auto)
         self.btn_audio = QPushButton("▶ Play audio")
         self.btn_audio.clicked.connect(self._play)
         self.btn_audio.setEnabled(bool(g.mantra.audio_file) and Path(g.mantra.audio_file).exists())
@@ -80,9 +94,16 @@ class ChantDialog(QDialog):
         lay.addLayout(btns)
 
         self.timer = QTimer(self)
+        self.timer.setInterval(int(self.pace.value() * 1000))
         self.timer.timeout.connect(self.increment)
         self._player = None
-        self._update()
+        self.session.machine.subscribe(self._on_transition)
+        self._render()
+
+    # Compatibility: older code/tests read ``dialog.count``.
+    @property
+    def count(self) -> int:
+        return self.session.count
 
     def keyPressEvent(self, e) -> None:  # noqa: N802
         if e.key() == Qt.Key_Space:
@@ -91,35 +112,41 @@ class ChantDialog(QDialog):
             super().keyPressEvent(e)
 
     def increment(self) -> None:
-        tgt = int(self.target.currentData())
-        if self.count >= tgt:
-            return
-        self.count += 1
-        if self.count >= tgt:
-            self.timer.stop()
-            self.btn_auto.setChecked(False)
-            QApplication.beep()
-            self.counter.setStyleSheet("color:#30D158;")
-        self._update()
+        self.session.tap()
+        self._render()
 
     def reset(self) -> None:
-        self.count = 0
-        self.counter.setStyleSheet("")
-        self._update()
+        self.session.reset()
+        self._render()
 
-    def _update(self) -> None:
-        tgt = int(self.target.currentData())
-        self.counter.setText(f"{self.count} / {tgt}")
-        self.bar.setMaximum(tgt)
-        self.bar.setValue(min(self.count, tgt))
+    def _toggle_auto(self) -> None:
+        if self.session.state is JapaState.AUTO:
+            self.session.stop_auto()
+        else:
+            self.session.start_auto()
+        self._render()
 
-    def _toggle_auto(self, on: bool) -> None:
-        if on:
-            self.timer.start(int(self.pace.value() * 1000))
-            self.btn_auto.setText("Pause auto")
+    def _on_transition(self, _prev: JapaState, event: JapaEvent, new: JapaState) -> None:
+        # The timer runs exactly while the machine is in AUTO.
+        if new is JapaState.AUTO:
+            if not self.timer.isActive():
+                self.timer.start()
         else:
             self.timer.stop()
-            self.btn_auto.setText("Start auto")
+        if event is JapaEvent.FINISH:
+            QApplication.beep()
+
+    def _render(self) -> None:
+        s = self.session
+        st = s.state
+        self.counter.setText(f"{s.count} / {s.target}")
+        self.counter.setStyleSheet("color:#30D158;" if st is JapaState.COMPLETE else "")
+        self.bar.setMaximum(s.target)
+        self.bar.setValue(min(s.count, s.target))
+        self.status.setText(STATUS[st])
+        self.btn_auto.setText(AUTO_LABEL.get(st, "Start auto"))
+        self.btn_auto.setEnabled(st is not JapaState.COMPLETE)
+        self.btn_count.setEnabled(st is not JapaState.COMPLETE)
 
     def _play(self) -> None:
         try:
@@ -135,6 +162,8 @@ class ChantDialog(QDialog):
         self._player.play()
 
     def closeEvent(self, e) -> None:  # noqa: N802
+        if self.session.state is JapaState.AUTO:
+            self.session.stop_auto()
         self.timer.stop()
         if self._player:
             self._player.stop()
@@ -143,5 +172,3 @@ class ChantDialog(QDialog):
 
 def open_chant(g: PlanetGuidance, parent=None) -> None:
     ChantDialog(g, parent).exec()
-
-

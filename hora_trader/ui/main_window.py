@@ -14,12 +14,14 @@ from PySide6.QtWidgets import (
 from .. import APP_NAME, DISCLAIMER
 from ..astro.hora import horas_from
 from ..astro.planets import Planet
-from ..market.planner import market_status
+from ..market.alerts import AlertPolicy, AlertScheduler
+from ..market.states import RATING_COLORS, MarketPhase, phase_label
 from .dasha_tab import DashaTab
 from .now_tab import NowTab
 from .sectors_tab import SectorsTab
 from .settings_tab import SettingsTab
 from .state import AppState
+from .states import WINDOW_LIFECYCLE, WindowEvent, WindowState
 from .today_tab import TodayTab
 from .widgets import DayTimeline, Panel, fmt_td, planet_icon
 
@@ -31,9 +33,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(planet_icon(Planet.SUN, 128))
         self.resize(1280, 860)
-        self._notified: set[datetime] = set()
+        self.alerts = AlertScheduler()
         self._last_lord: Planet | None = None
-        self._quitting = False
+        self.lifecycle = WINDOW_LIFECYCLE.create()
         self._tray_hint_shown = False
 
         central = QWidget()
@@ -86,7 +88,7 @@ class MainWindow(QMainWindow):
         state.settings_changed.connect(self._reset_notifications)
         self.tick()
         if state.settings.auto_detect:
-            QTimer.singleShot(300, lambda: self.settings_tab.detect_ip(silent=True))
+            QTimer.singleShot(300, state.detect_location)
 
     # ---- tray ---------------------------------------------------------------
     def _setup_tray(self) -> None:
@@ -107,17 +109,20 @@ class MainWindow(QMainWindow):
             lambda r: self._show() if r in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick) else None)
         self.tray.show()
 
+    # ---- lifecycle (see ui/states.py: WindowLifecycle) -----------------------------
     def _show(self) -> None:
-        self.showNormal()
-        self.raise_()
-        self.activateWindow()
+        if self.lifecycle.send(WindowEvent.RESTORE):
+            self.showNormal()
+            self.raise_()
+            self.activateWindow()
 
     def _quit(self) -> None:
-        self._quitting = True
-        QApplication.quit()
+        if self.lifecycle.send(WindowEvent.QUIT):
+            QApplication.quit()
 
     def closeEvent(self, e: QCloseEvent) -> None:  # noqa: N802
-        if self.tray and self.state.settings.minimize_to_tray and not self._quitting:
+        to_tray = self.tray is not None and self.state.settings.minimize_to_tray
+        if to_tray and self.lifecycle.send(WindowEvent.CLOSE_TO_TRAY):
             e.ignore()
             self.hide()
             if not self._tray_hint_shown:
@@ -125,11 +130,12 @@ class MainWindow(QMainWindow):
                                       QSystemTrayIcon.Information, 4000)
                 self._tray_hint_shown = True
             return
+        self.lifecycle.send(WindowEvent.QUIT)
         super().closeEvent(e)
         QApplication.quit()
 
     def _reset_notifications(self) -> None:
-        self._notified.clear()
+        self.alerts.reset()
 
     # ---- refresh ------------------------------------------------------------
     def tick(self) -> None:
@@ -149,11 +155,12 @@ class MainWindow(QMainWindow):
             f"Vara: {day.vara} ({day.lord.symbol} {day.lord.value})  ·  "
             f"Sunrise {day.sunrise.strftime(st.short_fmt)}  ·  Sunset {day.sunset.strftime(st.short_fmt)}")
         plan = st.plan_for(now.astimezone(st.location.zone).date())
-        status = market_status(now, plan)
-        col = "#30D158" if status == "Market open" else "#8B93A7"
-        win = plan.window_at(now)
+        phase = plan.phase(now)
+        status = phase_label(phase, now, plan.open)
+        col = "#30D158" if phase is MarketPhase.OPEN else "#8B93A7"
+        win = plan.window_at(now) if phase is MarketPhase.OPEN else None
         if win:
-            col = {"green": "#30D158", "amber": "#FF9F0A", "red": "#FF453A"}[win.rating]
+            col = RATING_COLORS[win.rating]
             status += f" · {win.rating.upper()}"
         self.lbl_market.setText(status)
         self.lbl_market.setStyleSheet(f"background:{col};")
@@ -165,23 +172,25 @@ class MainWindow(QMainWindow):
                 self.setWindowIcon(planet_icon(h.lord, 128))
                 self._last_lord = h.lord
         current = self.tabs.currentWidget()
-        if self.isVisible() and hasattr(current, "refresh"):
+        if self.lifecycle.is_in(WindowState.SHOWN) and self.isVisible() and hasattr(current, "refresh"):
             current.refresh(now)
         self._maybe_notify(now)
 
     def _maybe_notify(self, now: datetime) -> None:
+        """Drive the per-hora alert machines (see market/alerts.py)."""
+        if not self.tray:
+            return
         s = self.state.settings
-        if not (self.tray and s.notify):
+        policy = AlertPolicy(s.notify, timedelta(minutes=s.notify_minutes), s.notify_market_only)
+
+        def in_market(h) -> bool:
+            plan = self.state.plan_for(h.start.date())
+            return plan.phase(h.start) is MarketPhase.OPEN
+
+        upcoming = horas_from(now, self.state.location, 2)[1]
+        nxt = self.alerts.poll(now, upcoming, policy, in_market)
+        if nxt is None:
             return
-        nxt = horas_from(now, self.state.location, 2)[1]
-        lead = timedelta(minutes=s.notify_minutes)
-        if nxt.start in self._notified or not (nxt.start - lead <= now < nxt.start):
-            return
-        self._notified.add(nxt.start)
-        if s.notify_market_only:
-            plan = self.state.plan_for(nxt.start.date())
-            if plan.closed_reason or not (plan.open <= nxt.start < plan.close):
-                return
         g = self.state.guidance[nxt.lord]
         mins = max(1, round((nxt.start - now).total_seconds() / 60))
         self.tray.showMessage(

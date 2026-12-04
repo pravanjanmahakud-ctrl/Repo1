@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 from ..astro.chart import SIGNS, Dignity
 from ..astro.dasha import mahadashas
 from ..astro.planets import Planet
-from ..data.storage import BirthProfile
+from ..data.storage import BirthProfile, ProfileStatus
 from ..location.geo import all_timezones
 from ..market.harmony import RELATION_COLOR, relations_to_hora
 from .place_search import PlaceSearch
@@ -164,14 +164,14 @@ class DashaTab(QWidget):
             birth_time=self.btime.time().toString("HH:mm"),
             place=self.place.text().strip(), lat=self.lat.value(), lon=self.lon.value(), tz=tz)
         self.state.set_profile(prof)
-        if self.state.profile_error:
+        if self.state.profile_status is ProfileStatus.ERROR:
             QMessageBox.warning(self, "Profile", self.state.profile_error)
 
     # ---- rendering ---------------------------------------------------------------
     def _render_static(self) -> None:
         st = self.state
         self._rel_key = None
-        if not st.chart or not st.profile or not st.nakshatra:
+        if st.profile_status is not ProfileStatus.READY or not st.profile or not st.chart or not st.nakshatra:
             self.summary.setText("Enter your birth date, time and place, then press <b>Save profile &amp; compute</b>."
                                  + (f"<br><span style='color:#FF453A'>{st.profile_error}</span>" if st.profile_error else ""))
             self.chart_table.setRowCount(0)
@@ -235,7 +235,7 @@ class DashaTab(QWidget):
 
     def refresh(self, now: datetime) -> None:
         st = self.state
-        if not st.chart:
+        if st.profile_status is not ProfileStatus.READY or not st.chart:
             return
         h = st.hora_now(now)
         key = (h.lord, h.start)
@@ -256,7 +256,7 @@ class DashaTab(QWidget):
                 f"<td>house {pl.house}, {pl.sign_name}<br><small style='color:{DIGNITY_COLOR[pl.dignity]}'>"
                 f"{pl.dignity.value}</small></td></tr>")
         hp = st.chart.placements[h.lord]
-        col = "#30D158" if harm.score >= 70 else "#FF9F0A" if harm.score >= 50 else "#FF453A"
+        col = harm.band.color
         comps = "".join(f"<li>{c.label}: <b>{c.points:.1f}/{c.max_points}</b><br><small>{c.detail}</small></li>"
                         for c in harm.components)
         self.rel_label.setText(
