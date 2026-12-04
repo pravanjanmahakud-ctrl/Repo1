@@ -8,6 +8,18 @@ import { Button, Card } from './ui';
 export function ExportPanel({ model }: { model: DashaModel }) {
   const [depth, setDepth] = useState<Record<SystemId, number>>({ vimshottari: 3, yogini: 2, chara: 2 });
   const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const save = async (name: string, data: () => Promise<Blob | string> | Blob | string, type?: string) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await download(name, await data(), type);
+    } catch (e) {
+      setMsg(`Not saved: ${(e as Error).message || 'cancelled'}`);
+    } finally {
+      setBusy(false);
+    }
+  };
   const base = `dasha-${model.profile.name.replace(/[^\w-]+/g, '_')}`;
 
   const rowsFor = (s: SystemId) => {
@@ -40,26 +52,17 @@ export function ExportPanel({ model }: { model: DashaModel }) {
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button onClick={() => download(`${base}.json`, toJSON(model, depth), 'application/json')}>
+        <Button disabled={busy} onClick={() => save(`${base}.json`, () => toJSON(model, depth), 'application/json')}>
           <FileJson size={14} /> JSON
         </Button>
-        <Button onClick={() => download(`${base}.csv`, toCSV(model, depth), 'text/csv')}>
+        <Button disabled={busy} onClick={() => save(`${base}.csv`, () => toCSV(model, depth), 'text/csv')}>
           <FileSpreadsheet size={14} /> CSV
         </Button>
-        <Button
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              download(`${base}.pdf`, await toPDF(model, depth));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
+        <Button disabled={busy} onClick={() => save(`${base}.pdf`, () => toPDF(model, depth))}>
           {busy ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} PDF
         </Button>
       </div>
+      {msg && <p className="mt-2 text-xs text-red-500">{msg}</p>}
       <p className="mt-2 text-xs text-slate-500">Times are in the birth-place zone; UTC ISO timestamps are included in JSON/CSV. Large 5-level Vimshottari exports (≈ 66k rows) are best as CSV.</p>
     </Card>
   );

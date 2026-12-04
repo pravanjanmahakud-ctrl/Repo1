@@ -1,4 +1,4 @@
-import { CalendarSearch, ChartGantt, Download, LayoutDashboard, Layers, Moon, Pencil, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
+import { AppWindow, Check, CalendarSearch, ChartGantt, Download, LayoutDashboard, Layers, Moon, Pencil, Plus, Sparkles, Sun, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ActiveDashboard } from './components/ActiveDashboard';
 import { BirthForm } from './components/BirthForm';
@@ -11,6 +11,7 @@ import { Button, Segmented } from './components/ui';
 import { cx } from './components/theme';
 import { buildModel, type BirthProfile } from './lib/dasha/engine';
 import type { YearBasis } from './lib/dasha/types';
+import { drawAppIcon, getCapability, type DesktopApi } from './lib/claude';
 import { SAMPLE_PROFILE, loadState, newId, saveState, type StoredState } from './lib/storage';
 
 type Tab = 'dashboard' | 'explorer' | 'timeline' | 'check' | 'export';
@@ -32,11 +33,39 @@ function useNow(intervalMs = 30_000) {
   return now;
 }
 
+/** Install / open button when running as a Claude artifact; sets the desktop app icon. */
+function useDesktop() {
+  const [api, setApi] = useState<DesktopApi | null>(null);
+  const [state, setState] = useState<'available' | 'installed' | 'unavailable'>('unavailable');
+  useEffect(() => {
+    let alive = true;
+    getCapability<DesktopApi>('desktop').then(async (d) => {
+      if (!alive || !d) return;
+      setApi(d);
+      d.app?.dock.setIcon(drawAppIcon()).catch(() => {});
+      try {
+        const st = await d.install.state();
+        if (alive) setState(st);
+      } catch {
+        /* not offered here */
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  // Inside the installed app's own window `app` exists: no button needed.
+  const inApp = !!api?.app;
+  return { api, state: inApp ? 'unavailable' : state, setState };
+}
+
 export default function App() {
   const [state, setState] = useState<StoredState>(loadState);
   const [tab, setTab] = useState<Tab>('dashboard');
   const [editing, setEditing] = useState<{ profile: BirthProfile; isNew: boolean } | null>(null);
   const now = useNow();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const desktop = useDesktop();
 
   useEffect(() => saveState(state), [state]);
   useEffect(() => {
@@ -63,7 +92,13 @@ export default function App() {
   };
 
   const deleteActive = () => {
-    if (!active || !confirm(`Delete profile "${active.name}"?`)) return;
+    if (!active) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setTimeout(() => setConfirmDelete(false), 4000);
+      return;
+    }
+    setConfirmDelete(false);
     setState((s) => {
       const profiles = s.profiles.filter((p) => p.id !== active.id);
       return { ...s, profiles, activeId: profiles[0]?.id ?? null };
@@ -108,10 +143,31 @@ export default function App() {
                 <Button onClick={() => setEditing({ profile: active, isNew: false })} title="Edit profile">
                   <Pencil size={14} />
                 </Button>
-                <Button variant="danger" onClick={deleteActive} title="Delete profile">
-                  <Trash2 size={14} />
+                <Button variant="danger" onClick={deleteActive} title={confirmDelete ? `Click again to delete "${active.name}"` : 'Delete profile'}>
+                  {confirmDelete ? (
+                    <>
+                      <Check size={14} /> Delete?
+                    </>
+                  ) : (
+                    <Trash2 size={14} />
+                  )}
                 </Button>
               </>
+            )}
+            {desktop.api && desktop.state === 'available' && (
+              <Button
+                title="Install Dasha Explorer as a desktop app"
+                onClick={() => desktop.api!.install.request().then((r) => r === 'installed' && desktop.setState('installed'), () => {})}
+              >
+                <AppWindow size={14} />
+                <span className="hidden md:inline">Install app</span>
+              </Button>
+            )}
+            {desktop.api?.install.open && desktop.state === 'installed' && (
+              <Button title="Open the installed desktop app" onClick={() => desktop.api!.install.open!().catch(() => {})}>
+                <AppWindow size={14} />
+                <span className="hidden md:inline">Open app</span>
+              </Button>
             )}
             <Button variant="ghost" title="Toggle dark mode" onClick={() => setState((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
               {state.theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}

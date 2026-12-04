@@ -5,6 +5,7 @@ import { formatOffset } from './astro/time';
 import { childrenOf, type DashaModel } from './dasha/engine';
 import { LEVEL_ABBR, type DashaPeriod } from './dasha/types';
 import { fmtDate } from './format';
+import { getCapability, type DownloadsApi } from './claude';
 
 export type SystemId = DashaPeriod['system'];
 
@@ -152,8 +153,13 @@ export async function toPDF(model: DashaModel, depth: Record<SystemId, number>):
   return doc.output('blob');
 }
 
-export function download(name: string, data: Blob | string, type = 'text/plain') {
+export async function download(name: string, data: Blob | string, type = 'text/plain') {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data;
+  const downloads = await getCapability<DownloadsApi>('downloads');
+  if (downloads) {
+    await downloads.save({ filename: name, data: blob });
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
