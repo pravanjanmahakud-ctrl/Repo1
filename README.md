@@ -9,6 +9,10 @@ Built with Python 3.11, PySide6 (Qt 6) and the Swiss Ephemeris. It runs on Windo
 ![Now tab](docs/now.png)
 ![Today tab](docs/today.png)
 
+> **Also in this repo:** [`nse_swing/`](nse_swing/README.md), a separate Streamlit app for NSE swing-trade
+> selection (market gate, scanner, risk engine, fundamentals/AI review, backtests). It has its own
+> requirements and tests; see its README.
+
 ---
 
 ## Features
